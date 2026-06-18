@@ -1,0 +1,60 @@
+//prisma/schema.prisma
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+// stored from day one so RBAC (next sprint) needs ZERO migrations
+// .. only a new middleware that reads this field.
+enum Role {
+    PATIENT
+    DOCTOR
+    ADMIN
+}
+
+model User {
+    id              String            @id @default(uuid())
+    email           String            @unique
+    passwordHash    String            
+    firstName       String
+    lastName        String
+    role            Role              @default(PATIENT)
+    isEmailVerified Boolean           @default(false)
+    createdAt       DateTime          @default(now())
+    updatedAt       DateTime          @updatedAt 
+
+    refreshTokens         RefreshToken[]
+    verificationTokens    VerificationToken[]
+    passwordResetToken    PasswordResetToken[]
+}
+
+model RefreshToken {
+    id              String             @id@default(uuid())
+    tokenHash       String             @unique
+    user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId          String   
+    expiresAt       DateTime
+    revokedAt       DateTime?
+    createdAt       DateTime           @default(now())
+}
+
+model  VerificationToken  {
+    id              String             @id@default(uuid())
+    tokenHash       String             @unique
+    user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId          String   
+    expiresAt       DateTime
+    usedAt          DateTime?
+}
+
+model  PasswordResetToken {
+    id              String             @id@default(uuid())
+    tokenHash       String             @unique
+    user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId          String   
+    expiresAt       DateTime
+    usedAt          DateTime?
+}
