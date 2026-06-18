@@ -1,7 +1,7 @@
 import app from "./app.js";
+import { env } from "./config/env.js";
 
-const PORT = 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+app.listen(env.PORT, () => {
+  console.log(`CareLink Ai backend running on http://localhost:${env.PORT}`);
 });
