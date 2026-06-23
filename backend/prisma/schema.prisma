@@ -7,11 +7,14 @@ datasource db {
     provider = "postgresql"
 }
 
+
 enum Role {
     PATIENT
     DOCTOR
     ADMIN
 }
+
+
 
 model User {
     id              String            @id @default(uuid())
@@ -28,6 +31,7 @@ model User {
     verificationTokens    VerificationToken[]
     passwordResetToken    PasswordResetToken[]
 }
+
 
 model RefreshToken {
     id              String             @id@default(uuid())
