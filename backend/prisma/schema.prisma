@@ -7,8 +7,6 @@ datasource db {
     provider = "postgresql"
 }
 
-// stored from day one so RBAC (next sprint) needs ZERO migrations
-// .. only a new middleware that reads this field.
 enum Role {
     PATIENT
     DOCTOR
