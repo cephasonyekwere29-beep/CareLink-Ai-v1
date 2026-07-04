@@ -44,6 +44,11 @@ export async function resetPassword(req: Request, res: Response) {
 export async function refresh(req: Request, res: Response) {
   try {
     const raw = req.cookies?.[REFRESH_COOKIE_NAME];
+    if (!raw) {
+      return res.status(401).json({
+        message: 'No refresh token provided',
+      });
+    }
     const { accessToken, rawRefreshToken } = await authService.refreshTokens(raw);
     setRefreshCookie(res, rawRefreshToken);
     res.status(200).json({ accessToken });

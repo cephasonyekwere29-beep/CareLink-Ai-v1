@@ -1,62 +1,104 @@
-//prisma/schema.prisma
 generator client {
-    provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-    provider = "postgresql"
+  provider = "postgresql"
 }
-
 
 enum Role {
-    PATIENT
-    DOCTOR
-    ADMIN
+  PATIENT
+  DOCTOR
+  ADMIN
 }
 
-
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
 
 model User {
-    id              String            @id @default(uuid())
-    email           String            @unique
-    passwordHash    String            
-    firstName       String
-    lastName        String
-    role            Role              @default(PATIENT)
-    isEmailVerified Boolean           @default(false)
-    createdAt       DateTime          @default(now())
-    updatedAt       DateTime          @updatedAt 
+  id              String    @id @default(uuid())
+  email           String    @unique
+  passwordHash    String
+  firstName       String
+  lastName        String
+  role            Role      @default(PATIENT)
+  isEmailVerified Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-    refreshTokens         RefreshToken[]
-    verificationTokens    VerificationToken[]
-    passwordResetToken    PasswordResetToken[]
+  refreshTokens        RefreshToken[]
+  verificationTokens   VerificationToken[]
+  passwordResetToken   PasswordResetToken[]
+  doctorSlots          AvailabilitySlot[]  @relation("DoctorSlots")
+  patientBookings      Booking[]           @relation("PatientBookings")
+  doctorBookings       Booking[]           @relation("DoctorBookings")
+  notifications        Notification[]                              // ← ADD THIS LINE HERE
 }
-
 
 model RefreshToken {
-    id              String             @id@default(uuid())
-    tokenHash       String             @unique
-    user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-    userId          String   
-    expiresAt       DateTime
-    revokedAt       DateTime?
-    createdAt       DateTime           @default(now())
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
 }
 
-model  VerificationToken  {
-    id              String             @id@default(uuid())
-    tokenHash       String             @unique
-    user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-    userId          String   
-    expiresAt       DateTime
-    usedAt          DateTime?
+model VerificationToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
 }
 
-model  PasswordResetToken {
-    id              String             @id@default(uuid())
-    tokenHash       String             @unique
-    user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-    userId          String   
-    expiresAt       DateTime
-    usedAt          DateTime?
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model AvailabilitySlot {
+  id        String    @id @default(uuid())
+  doctor    User      @relation("DoctorSlots", fields: [doctorId], references: [id])
+  doctorId  String
+  date      DateTime  @db.Date
+  startTime String
+  isBooked  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  booking   Booking?
+
+  @@unique([doctorId, date, startTime])
+}
+
+model Booking {
+  id        String           @id @default(uuid())
+  slot      AvailabilitySlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  slotId    String           @unique
+  patient   User             @relation("PatientBookings", fields: [patientId], references: [id])
+  patientId String
+  doctor    User             @relation("DoctorBookings", fields: [doctorId], references: [id])
+  doctorId  String
+  status    BookingStatus    @default(CONFIRMED)
+  notes     String?
+  createdAt DateTime         @default(now())
+}
+
+// ← ADD THIS WHOLE NEW MODEL BLOCK HERE, AT THE END OF THE FILE
+
+model Notification {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
